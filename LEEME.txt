@@ -1,0 +1,21 @@
+COMENTARIOS - PROYECTO PARA PUBLICAR
+
+Este proyecto sustituye la integración exclusiva de Claude por OpenAI Responses API.
+Conserva Vida y Ministerio, La Atalaya, el diseño y las funciones de copiar/marcar.
+
+IMPORTANTE
+- Este ZIP es código fuente para un servidor Node.js; NO es un ZIP estático para FreeWebToApk.
+- No abras public/index.html directamente: la IA necesita el servidor /api/comments.
+- Nunca escribas tu clave API en index.html, en el APK ni en un repositorio público.
+- La API de OpenAI se factura por separado del uso normal de ChatGPT.
+
+PUBLICACIÓN
+1. Sube el contenido de este ZIP a un repositorio privado de GitHub.
+2. En un servicio de alojamiento compatible con Node.js, crea un servicio web desde ese repositorio.
+3. Configura OPENAI_API_KEY como variable secreta del servicio. No la compartas en el chat.
+4. Usa npm install como comando de compilación y npm start como comando de inicio.
+5. Cuando el servicio entregue una URL HTTPS, introdúcela en FreeWebToApk como Website URL.
+6. Genera el APK de nuevo.
+
+MODELO
+El valor predeterminado es gpt-6.1-sol. Puede cambiarse mediante la variable OPENAI_MODEL.
