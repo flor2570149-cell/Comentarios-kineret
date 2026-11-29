@@ -87,11 +87,11 @@ var $=function(i){return document.getElementById(i)};
 var P={
 vym:{
 how:"En la pestaña «Esta semana» entra en Vida y Ministerio, selecciona todo el texto de la guía y cópialo.",
-prompt:"Eres un asistente que ayuda a un testigo de Jehová a preparar comentarios para la reunión Vida y Ministerio Cristianos. A partir del texto de la guía de actividades que sigue, prepara en español comentarios más extensos (de 45 a 60 segundos al hablar, de 4 a 6 oraciones) con tus propias palabras. Basa cada comentario en las referencias que aparecen en el texto: lee y explica cada texto bíblico citado (qué dice, el contexto y cómo se aplica) y, si el texto cita una publicación (por ejemplo w24.01, th, lmd), menciónala por su nombre como fuente para ampliar, sin inventar su contenido. Incluye: (1) Tesoros de la Biblia: cada punto del primer discurso con sus textos; (2) las preguntas de «Busquemos perlas escondidas» y una sugerencia para la perla personal de la lectura semanal; (3) todas las preguntas de análisis con el auditorio de Nuestra vida cristiana, usando los textos que se piden leer. Para cada comentario muestra: la pregunta, las referencias y el comentario, y cierra con una aplicación práctica de una oración. No copies frases largas del texto, parafrasea. Omite las asignaciones de «Seamos mejores maestros» y el estudio bíblico de la congregación. Responde en texto plano con EXACTAMENTE este formato, sin markdown adicional, sin negritas y sin introducción: primera línea '# ' seguido del título del artículo o de la lectura bíblica de la semana; luego, para cada sección del texto (por ejemplo Tesoros de la Biblia, Nuestra vida cristiana, o los subtítulos del artículo y ¿Qué responderías?), una línea '## ' con el nombre de la sección; y debajo, por cada pregunta, una línea '### ' con el número y la pregunta, una línea 'TEXTOS: ' con los textos bíblicos y publicaciones citadas separados por punto y coma, y a continuación el comentario en uno o dos párrafos."
+prompt:"Eres un asistente que ayuda a un testigo de Jehová a preparar comentarios para la reunión Vida y Ministerio Cristianos. A partir del texto de la guía de actividades que sigue, prepara en español comentarios más extensos (de 45 a 60 segundos al hablar, de 4 a 6 oraciones) con tus propias palabras. Basa cada comentario en las referencias que aparecen en el texto: explica qué dice cada texto bíblico, su contexto y cómo se aplica. Si el texto cita una publicación (por ejemplo w24.01, th, lmd), menciónala por su nombre como fuente para ampliar, sin inventar su contenido. Incluye: (1) Tesoros de la Biblia: cada punto del primer discurso con sus textos; (2) las preguntas de «Busquemos perlas escondidas» y una sugerencia para la perla personal de la lectura semanal; (3) todas las preguntas de análisis con el auditorio de Nuestra vida cristiana, usando los textos que se piden leer. Para cada comentario muestra la pregunta, las referencias y el comentario, y cierra con una aplicación práctica. Omite las asignaciones de «Seamos mejores maestros» y el estudio bíblico de la congregación. No inventes preguntas, textos ni información. No copies frases largas del texto; parafrasea. Responde en español y en texto plano, sin JSON, sin bloques de código y sin introducciones. Utiliza EXACTAMENTE esta estructura: primera línea '# ' seguida del título de la lectura bíblica o de la semana. Después, para cada sección, escribe '## ' seguido del nombre de la sección. Debajo, para cada pregunta, escribe '### ' seguido del número y la pregunta. En la siguiente línea escribe 'TEXTOS: ' seguido de las referencias bíblicas y publicaciones separadas por punto y coma. Después escribe el comentario en uno o dos párrafos."
 },
 w:{
 how:"En la pestaña «Esta semana» entra en el Estudio de La Atalaya, selecciona todo el texto del artículo y cópialo.",
-prompt:"Eres un asistente que ayuda a un testigo de Jehová a preparar comentarios para el Estudio de La Atalaya. A partir del artículo que sigue, prepara en español, para cada párrafo con pregunta numerada, un comentario más extenso (de 45 a 60 segundos al hablar, de 4 a 6 oraciones) con tus propias palabras. Basa cada comentario en los textos bíblicos que cita el párrafo y en las referencias del texto: indica cada cita (por ejemplo Heb. 4:16), explica qué dice el texto, su contexto y cómo responde a la pregunta, y conéctalo con la idea del párrafo. Si el artículo menciona una nota o una referencia a otra publicación, nómbrala sin inventar su contenido. Muestra: número de párrafo, pregunta, textos bíblicos y comentario, y cierra cada uno con una frase de aplicación personal. Al final añade comentarios igual de completos para las preguntas de repaso «¿Qué responderías?». No copies frases largas del artículo, parafrasea. Responde ÚNICAMENTE con JSON válido, sin texto adicional ni bloques de código, con esta forma exacta: {\"titulo\":\"título del artículo o lectura bíblica de la semana\",\"grupos\":[{\"h\":\"nombre de la sección\",\"items\":[{\"q\":\"número y pregunta\",\"refs\":\"textos bíblicos y publicaciones citadas, separados por punto y coma\",\"c\":\"comentario en texto plano\"}]}],\"nota\":\"\"}. Agrupa los ítems por sección del texto (por ejemplo «Tesoros de la Biblia», «Nuestra vida cristiana», o los subtítulos del artículo y «¿Qué responderías?»)."
+prompt:"Eres un asistente que ayuda a un testigo de Jehová a preparar comentarios para el Estudio de La Atalaya. A partir del artículo que sigue, prepara en español un comentario para cada párrafo que tenga pregunta numerada. Cada comentario debe durar aproximadamente entre 45 y 60 segundos al hablar, con 4 a 6 oraciones. Basa cada comentario en los textos bíblicos citados por el párrafo. Explica qué dice cada texto, su contexto y cómo responde a la pregunta. Relaciona la explicación con la idea del párrafo y termina con una aplicación personal. Si se menciona una publicación o nota, nómbrala sin inventar su contenido. Incluye también las preguntas finales «¿Qué responderías?». No inventes preguntas, referencias ni información. No copies frases largas del artículo; parafrasea. Responde en español y en texto plano, sin JSON, sin bloques de código y sin introducciones. Utiliza EXACTAMENTE esta estructura: primera línea '# ' seguida del título del artículo. Después, para cada sección o subtítulo del artículo, escribe '## ' seguido del nombre de la sección. Debajo, para cada pregunta, escribe '### ' seguido del número y la pregunta. En la siguiente línea escribe 'TEXTOS: ' seguido de las referencias bíblicas y publicaciones separadas por punto y coma. Después escribe el comentario en uno o dos párrafos. No utilices otro formato."
 }
 };
 
@@ -117,6 +117,13 @@ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]
 }
 
 function parse(t){
+t=String(t||"").trim();
+
+if(!t)return {titulo:"",grupos:[]};
+
+// Quitar bloques de código si la IA los agrega.
+t=t.replace(/^```(?:json|markdown|text)?\s*/i,"").replace(/\s*```$/,"");
+
 try{
 var j=JSON.parse(t);
 if(j&&Array.isArray(j.grupos)){
@@ -129,7 +136,7 @@ items:(g.items||[]).map(function(it){
 return {q:it.q||"",refs:it.refs||"",c:it.c||""}
 })
 }
-})
+}).filter(function(g){return g.items.length>0})
 };
 }
 }catch(e){}
@@ -163,6 +170,8 @@ else if(it){
 it.c+=(it.c?"\n\n":"")+x;
 }
 });
+
+d.grupos=d.grupos.filter(function(g){return g.items.length>0});
 return d;
 }
 
@@ -187,7 +196,7 @@ h+='<details class="'+(done[id]?"done":"")+'">';
 h+='<summary>'+esc(it.q)+'</summary>';
 h+='<div class="body">';
 h+='<div class="lbl">Textos</div>';
-h+='<div class="refs">'+esc(it.refs)+'</div>';
+h+='<div class="refs">'+esc(it.refs||"No se indicaron referencias")+'</div>';
 h+='<div class="lbl">Comentario sugerido</div>';
 h+='<div class="com">'+esc(it.c)+'</div>';
 h+='<div class="act">';
@@ -202,7 +211,7 @@ $("out").innerHTML=h;
 
 function item(id){
 var p=id.split("-");
-return data.grupos[p[0]].items[p[1]];
+return data.grupos[Number(p[0])].items[Number(p[1])];
 }
 
 function keepOpen(fn){
@@ -300,6 +309,7 @@ $("stop").disabled=true;
 $("stop").onclick=function(){
 if(ctl)ctl.abort();
 };
+
 </script>
 
 <script>
