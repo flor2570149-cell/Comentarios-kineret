@@ -1,5 +1,5 @@
 {
-  "name": "comentarios-reunion-openai",
+  "name": "comentarios-kineret",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,6 @@
   },
   "dependencies": {
     "express": "^5.1.0",
-    "openai": "^6.0.0",
     "express-rate-limit": "^8.1.0"
   }
 }
