@@ -1,8 +1,10 @@
+
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 
 const app = express();
 app.set("trust proxy", 1);
+
 const port = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "1mb" }));
@@ -14,49 +16,153 @@ app.use("/api/", rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
-    error: "Se alcanzó el límite temporal de solicitudes. Espera unos minutos e inténtalo de nuevo."
+    error: "Se alcanzó el límite temporal. Espera unos minutos."
   }
 }));
 
-// Lee la respuesta de Cloudflare en streaming y reúne únicamente
-// el texto final, sin mostrar el razonamiento interno del modelo.
-async function readStreamedAnswer(response) {
-  if (!response.body) {
-    throw new Error("Cloudflare no entregó un flujo de respuesta.");
-  }
-
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-
-  let buffer = "";
-  let answer = "";
-
-  function processLine(line) {
-    const trimmed = line.trim();
-
-    if (!trimmed.startsWith("data:")) return;
-
-    const data = trimmed.slice(5).trim();
-
-    if (!data || data === "[DONE]") return;
-
-    try {
-      const chunk = JSON.parse(data);
-      const choice = chunk.choices?.[0];
-
-      const content =
-        choice?.delta?.content ??
-        choice?.message?.content;
-
-      if (typeof content === "string") {
-        answer += content;
-      }
-    } catch {
-      // Ignora líneas que no contienen un fragmento JSON válido.
-    }
-  }
+app.post("/api/comments", async (req, res) => {
+  let controller;
 
   try {
+    const { prompt, text } = req.body || {};
+
+    if (typeof prompt !== "string" || typeof text !== "string") {
+      return res.status(400).json({
+        error: "Falta el texto de la guía o las instrucciones."
+      });
+    }
+
+    if (text.trim().length < 200) {
+      return res.status(400).json({
+        error: "Pega al menos 200 caracteres."
+      });
+    }
+
+    if (text.length > 40000) {
+      return res.status(413).json({
+        error: "El texto es demasiado largo."
+      });
+    }
+
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+    const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+    const model = process.env.CLOUDFLARE_MODEL || "@cf/openai/gpt-oss-20b";
+
+    if (!accountId || !apiToken) {
+      return res.status(503).json({
+        error: "Falta configurar Cloudflare en el servidor."
+      });
+    }
+
+    const endpoint =
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/v1/chat/completions`;
+
+    controller = new AbortController();
+
+    res.on("close", () => {
+      if (!res.writableEnded) {
+        controller.abort();
+      }
+    });
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Authorization": `Bearer ${apiToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          {
+            role: "system",
+            content: prompt
+          },
+          {
+            role: "user",
+            content:
+              "Prepara los comentarios basándote únicamente en este material. " +
+              "No inventes referencias ni contenido.\n\n" +
+              "TEXTO DE LA GUÍA:\n" + text
+          }
+        ],
+        max_tokens: 8192,
+        temperature: 0.4,
+        stream: true
+      })
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.text().catch(() => "");
+
+      console.error(
+        "Cloudflare AI error:",
+        response.status,
+        errorBody.slice(0, 500)
+      );
+
+      const status =
+        response.status === 401 || response.status === 403 ? 503 :
+        response.status === 429 ? 429 : 502;
+
+      const message = status === 503
+        ? "Revisa la autenticación y los permisos de Cloudflare."
+        : status === 429
+          ? "Se alcanzó el límite de uso de la IA. Inténtalo más tarde."
+          : "Cloudflare no pudo generar la respuesta.";
+
+      return res.status(status).json({ error: message });
+    }
+
+    if (!response.body) {
+      throw new Error("Cloudflare no entregó una respuesta.");
+    }
+
+    // Desde aquí la respuesta se envía en tiempo real.
+    res.status(200);
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    res.flushHeaders();
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    let buffer = "";
+    let receivedText = false;
+
+    function processLine(line) {
+      const trimmed = line.trim();
+
+      if (!trimmed.startsWith("data:")) return;
+
+      const data = trimmed.slice(5).trim();
+
+      if (!data || data === "[DONE]") return;
+
+      try {
+        const chunk = JSON.parse(data);
+        const choice = chunk.choices?.[0];
+
+        // Solo enviamos el texto final, no el razonamiento interno.
+        const content =
+          choice?.delta?.content ??
+          choice?.message?.content;
+
+        if (typeof content === "string" && content.length > 0) {
+          receivedText = true;
+
+          res.write(
+            `data: ${JSON.stringify({ text: content })}\n\n`
+          );
+        }
+      } catch {
+        // Ignorar fragmentos incompletos.
+      }
+    }
+
     while (true) {
       const { value, done } = await reader.read();
 
@@ -77,117 +183,38 @@ async function readStreamedAnswer(response) {
     if (buffer.trim()) {
       processLine(buffer);
     }
-  } finally {
-    reader.releaseLock();
-  }
 
-  return answer.trim();
-}
-
-app.post("/api/comments", async (req, res) => {
-  try {
-    const { prompt, text } = req.body || {};
-
-    if (typeof prompt !== "string" || typeof text !== "string") {
-      return res.status(400).json({
-        error: "Falta el texto de la guía o las instrucciones."
-      });
+    if (!receivedText) {
+      throw new Error("La IA terminó sin entregar texto.");
     }
 
-    if (text.trim().length < 200) {
-      return res.status(400).json({
-        error: "Pega el texto completo de la guía (al menos 200 caracteres)."
-      });
-    }
-
-    if (text.length > 40000) {
-      return res.status(413).json({
-        error: "El texto es demasiado largo. Pega una parte más corta de la guía."
-      });
-    }
-
-    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-    const apiToken = process.env.CLOUDFLARE_API_TOKEN;
-    const model = process.env.CLOUDFLARE_MODEL || "@cf/openai/gpt-oss-20b";
-
-    if (!accountId || !apiToken) {
-      return res.status(503).json({
-        error: "Falta configurar Cloudflare en las variables privadas del servidor."
-      });
-    }
-
-    const endpoint =
-      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/v1/chat/completions`;
-
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiToken}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          {
-            role: "system",
-            content: prompt
-          },
-          {
-            role: "user",
-            content:
-              "Prepara los comentarios basándote únicamente en el siguiente material. " +
-              "No inventes referencias ni contenido.\n\n" +
-              "TEXTO DE LA GUÍA:\n" + text
-          }
-        ],
-        max_tokens: 8192,
-        temperature: 0.4,
-        stream: true
-      })
-    });
-
-    if (!response.ok) {
-      const errorBody = await response.text().catch(() => "");
-      console.error(
-        "Cloudflare AI error:",
-        response.status,
-        errorBody.slice(0, 500)
-      );
-
-      const status =
-        response.status === 401 || response.status === 403 ? 503 :
-        response.status === 429 ? 429 : 502;
-
-      const message = status === 503
-        ? "Cloudflare rechazó la autenticación o los permisos. Revisa el token y los permisos Workers AI."
-        : status === 429
-          ? "Se alcanzó el límite temporal de uso de la IA. Inténtalo más tarde."
-          : "Cloudflare no pudo generar la respuesta. Inténtalo de nuevo más tarde.";
-
-      return res.status(status).json({ error: message });
-    }
-
-    const answer = await readStreamedAnswer(response);
-
-    if (!answer) {
-      console.error("Cloudflare terminó sin entregar texto final.");
-
-      return res.status(502).json({
-        error: "La IA no pudo completar los comentarios. Inténtalo otra vez."
-      });
-    }
-
-    return res.json({ text: answer });
+    res.write("data: [DONE]\n\n");
+    res.end();
 
   } catch (error) {
+    if (error?.name === "AbortError") {
+      return;
+    }
+
     console.error(
       "Error al generar comentarios:",
       error?.message || "unknown"
     );
 
-    return res.status(500).json({
-      error: "No se pudieron generar los comentarios. Comprueba la conexión e inténtalo de nuevo."
-    });
+    if (res.headersSent) {
+      if (!res.destroyed) {
+        res.write(
+          `event: error\ndata: ${JSON.stringify({
+            error: "La generación se interrumpió. Inténtalo otra vez."
+          })}\n\n`
+        );
+        res.end();
+      }
+    } else if (!res.destroyed) {
+      res.status(500).json({
+        error: "No se pudieron generar los comentarios."
+      });
+    }
   }
 });
 
