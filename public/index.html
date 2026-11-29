@@ -1,9 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Comentarios</title>
+<meta name="theme-color" content="#061642">
+<link rel="manifest" href="/manifest.json">
+<title>Comentarios Kineret</title>
+
 <style>
 :root{--bg:#f3f5f4;--card:#fff;--ink:#1d2b2a;--mute:#5d6e6c;--line:#d5dddb;--acc:#1f5f5b;--accbg:#e1efed;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a1a;--card:#1b2625;--ink:#e6eeec;--mute:#9bb0ad;--line:#2f403e;--acc:#7cc4bd;--accbg:#223836}}
@@ -44,105 +48,269 @@ summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #err{color:#b3261e;font:14px system-ui,sans-serif;margin-top:8px}
 </style>
 </head>
+
 <body>
 <header>
 <h1>Comentarios</h1>
-<p class="sub">Para cualquier semana: pega el texto y ChatGPT redacta tus comentarios.</p>
+<p class="sub">Para cualquier semana: pega el texto y la IA redacta tus comentarios.</p>
 </header>
+
 <nav role="tablist">
 <button role="tab" id="t-vym" aria-selected="true">Vida y Ministerio</button>
 <button role="tab" id="t-w" aria-selected="false">La Atalaya</button>
 </nav>
+
 <main>
-<div class="step"><b>1. Abre la guía de esta semana</b>
+<div class="step">
+<b>1. Abre la guía de esta semana</b>
 <p class="hint" id="how"></p>
-<p><a id="link" href="https://wol.jw.org/es/wol/meetings/r4/lp-s" target="_blank" rel="noopener">Abrir Reuniones en WOL</a></p></div>
-<div class="step"><b>2. Pega el texto aquí</b>
+<p><a id="link" href="https://wol.jw.org/es/wol/meetings/r4/lp-s" target="_blank" rel="noopener">Abrir Reuniones en WOL</a></p>
+</div>
+
+<div class="step">
+<b>2. Pega el texto aquí</b>
 <textarea id="src" placeholder="Selecciona todo el texto de la página, cópialo y pégalo aquí"></textarea>
-<div class="row"><button class="go" id="go">Comentarios</button><button id="stop" disabled>Detener</button></div>
+<div class="row">
+<button class="go" id="go">Comentarios</button>
+<button id="stop" disabled>Detener</button>
+</div>
 <div id="err" role="alert"></div>
-<div id="out" aria-live="polite"></div></div>
+<div id="out" aria-live="polite"></div>
+</div>
+
 <p class="hint">Los comentarios son un punto de partida con palabras sugeridas. Léelos con tu Biblia y adáptalos a tu experiencia.</p>
 </main>
+
 <script>
-var cur="vym",sample=null,ctl=null;
+var cur="vym",ctl=null;
 var $=function(i){return document.getElementById(i)};
+
 var P={
-vym:{how:"En la pestaña «Esta semana» entra en Vida y Ministerio, selecciona todo el texto de la guía y cópialo.",
-prompt:"Eres un asistente que ayuda a un testigo de Jehová a preparar comentarios para la reunión Vida y Ministerio Cristianos. A partir del texto de la guía de actividades que sigue, prepara en español comentarios más extensos (de 45 a 60 segundos al hablar, de 4 a 6 oraciones) con tus propias palabras. Basa cada comentario en las referencias que aparecen en el texto: lee y explica cada texto bíblico citado (qué dice, el contexto y cómo se aplica) y, si el texto cita una publicación (por ejemplo w24.01, th, lmd), menciónala por su nombre como fuente para ampliar, sin inventar su contenido. Incluye: (1) Tesoros de la Biblia: cada punto del primer discurso con sus textos; (2) las preguntas de «Busquemos perlas escondidas» y una sugerencia para la perla personal de la lectura semanal; (3) todas las preguntas de análisis con el auditorio de Nuestra vida cristiana, usando los textos que se piden leer. Para cada comentario muestra: la pregunta, las referencias y el comentario, y cierra con una aplicación práctica de una oración. No copies frases largas del texto, parafrasea. Omite las asignaciones de «Seamos mejores maestros» y el estudio bíblico de la congregación. Responde en texto plano con EXACTAMENTE este formato, sin markdown adicional, sin negritas y sin introducción: primera línea '# ' seguido del título del artículo o de la lectura bíblica de la semana; luego, para cada sección del texto (por ejemplo Tesoros de la Biblia, Nuestra vida cristiana, o los subtítulos del artículo y ¿Qué responderías?), una línea '## ' con el nombre de la sección; y debajo, por cada pregunta, una línea '### ' con el número y la pregunta, una línea 'TEXTOS: ' con los textos bíblicos y publicaciones citadas separados por punto y coma, y a continuación el comentario en uno o dos párrafos."},
-w:{how:"En la pestaña «Esta semana» entra en el Estudio de La Atalaya, selecciona todo el texto del artículo y cópialo.",
-prompt:"Eres un asistente que ayuda a un testigo de Jehová a preparar comentarios para el Estudio de La Atalaya. A partir del artículo que sigue, prepara en español, para cada párrafo con pregunta numerada, un comentario más extenso (de 45 a 60 segundos al hablar, de 4 a 6 oraciones) con tus propias palabras. Basa cada comentario en los textos bíblicos que cita el párrafo y en las referencias del texto: indica cada cita (por ejemplo Heb. 4:16), explica qué dice el texto, su contexto y cómo responde a la pregunta, y conéctalo con la idea del párrafo. Si el artículo menciona una nota o una referencia a otra publicación, nómbrala sin inventar su contenido. Muestra: número de párrafo, pregunta, textos bíblicos y comentario, y cierra cada uno con una frase de aplicación personal. Al final añade comentarios igual de completos para las preguntas de repaso «¿Qué responderías?». No copies frases largas del artículo, parafrasea. Responde ÚNICAMENTE con JSON válido, sin texto adicional ni bloques de código, con esta forma exacta: {\"titulo\":\"título del artículo o lectura bíblica de la semana\",\"grupos\":[{\"h\":\"nombre de la sección\",\"items\":[{\"q\":\"número y pregunta\",\"refs\":\"textos bíblicos y publicaciones citadas, separados por punto y coma\",\"c\":\"comentario en texto plano\"}]}],\"nota\":\"\"}. Agrupa los ítems por sección del texto (por ejemplo «Tesoros de la Biblia», «Nuestra vida cristiana», o los subtítulos del artículo y «¿Qué responderías?»)."}
+vym:{
+how:"En la pestaña «Esta semana» entra en Vida y Ministerio, selecciona todo el texto de la guía y cópialo.",
+prompt:"Eres un asistente que ayuda a un testigo de Jehová a preparar comentarios para la reunión Vida y Ministerio Cristianos. A partir del texto de la guía de actividades que sigue, prepara en español comentarios más extensos (de 45 a 60 segundos al hablar, de 4 a 6 oraciones) con tus propias palabras. Basa cada comentario en las referencias que aparecen en el texto: lee y explica cada texto bíblico citado (qué dice, el contexto y cómo se aplica) y, si el texto cita una publicación (por ejemplo w24.01, th, lmd), menciónala por su nombre como fuente para ampliar, sin inventar su contenido. Incluye: (1) Tesoros de la Biblia: cada punto del primer discurso con sus textos; (2) las preguntas de «Busquemos perlas escondidas» y una sugerencia para la perla personal de la lectura semanal; (3) todas las preguntas de análisis con el auditorio de Nuestra vida cristiana, usando los textos que se piden leer. Para cada comentario muestra: la pregunta, las referencias y el comentario, y cierra con una aplicación práctica de una oración. No copies frases largas del texto, parafrasea. Omite las asignaciones de «Seamos mejores maestros» y el estudio bíblico de la congregación. Responde en texto plano con EXACTAMENTE este formato, sin markdown adicional, sin negritas y sin introducción: primera línea '# ' seguido del título del artículo o de la lectura bíblica de la semana; luego, para cada sección del texto (por ejemplo Tesoros de la Biblia, Nuestra vida cristiana, o los subtítulos del artículo y ¿Qué responderías?), una línea '## ' con el nombre de la sección; y debajo, por cada pregunta, una línea '### ' con el número y la pregunta, una línea 'TEXTOS: ' con los textos bíblicos y publicaciones citadas separados por punto y coma, y a continuación el comentario en uno o dos párrafos."
+},
+w:{
+how:"En la pestaña «Esta semana» entra en el Estudio de La Atalaya, selecciona todo el texto del artículo y cópialo.",
+prompt:"Eres un asistente que ayuda a un testigo de Jehová a preparar comentarios para el Estudio de La Atalaya. A partir del artículo que sigue, prepara en español, para cada párrafo con pregunta numerada, un comentario más extenso (de 45 a 60 segundos al hablar, de 4 a 6 oraciones) con tus propias palabras. Basa cada comentario en los textos bíblicos que cita el párrafo y en las referencias del texto: indica cada cita (por ejemplo Heb. 4:16), explica qué dice el texto, su contexto y cómo responde a la pregunta, y conéctalo con la idea del párrafo. Si el artículo menciona una nota o una referencia a otra publicación, nómbrala sin inventar su contenido. Muestra: número de párrafo, pregunta, textos bíblicos y comentario, y cierra cada uno con una frase de aplicación personal. Al final añade comentarios igual de completos para las preguntas de repaso «¿Qué responderías?». No copies frases largas del artículo, parafrasea. Responde ÚNICAMENTE con JSON válido, sin texto adicional ni bloques de código, con esta forma exacta: {\"titulo\":\"título del artículo o lectura bíblica de la semana\",\"grupos\":[{\"h\":\"nombre de la sección\",\"items\":[{\"q\":\"número y pregunta\",\"refs\":\"textos bíblicos y publicaciones citadas, separados por punto y coma\",\"c\":\"comentario en texto plano\"}]}],\"nota\":\"\"}. Agrupa los ítems por sección del texto (por ejemplo «Tesoros de la Biblia», «Nuestra vida cristiana», o los subtítulos del artículo y «¿Qué responderías?»)."
+}
 };
-function tab(k){cur=k;$("t-vym").setAttribute("aria-selected",k==="vym");$("t-w").setAttribute("aria-selected",k==="w");$("how").textContent=P[k].how;$("out").textContent="";$("err").textContent="";}
+
+function tab(k){
+cur=k;
+$("t-vym").setAttribute("aria-selected",k==="vym");
+$("t-w").setAttribute("aria-selected",k==="w");
+$("how").textContent=P[k].how;
+$("out").textContent="";
+$("err").textContent="";
+}
+
 $("t-vym").onclick=function(){tab("vym")};
 $("t-w").onclick=function(){tab("w")};
 tab("vym");
+
 var data=null,done={};
-function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function esc(t){
+return String(t==null?"":t).replace(/[&<>"]/g,function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]
+});
+}
+
 function parse(t){
-// La Atalaya devuelve JSON; Vida y Ministerio devuelve texto estructurado.
 try{
- var j=JSON.parse(t);
- if(j && Array.isArray(j.grupos)) return {titulo:j.titulo||"",grupos:j.grupos.map(function(g){return {h:g.h||"",items:(g.items||[]).map(function(it){return {q:it.q||"",refs:it.refs||"",c:it.c||""}})}})};
+var j=JSON.parse(t);
+if(j&&Array.isArray(j.grupos)){
+return {
+titulo:j.titulo||"",
+grupos:j.grupos.map(function(g){
+return {
+h:g.h||"",
+items:(g.items||[]).map(function(it){
+return {q:it.q||"",refs:it.refs||"",c:it.c||""}
+})
+}
+})
+};
+}
 }catch(e){}
+
 var d={titulo:"",grupos:[]},g=null,it=null;
+
 t.split(/\r?\n/).forEach(function(l){
-var x=l.trim();if(!x)return;
-if(x.indexOf("### ")===0){if(!g){g={h:"",items:[]};d.grupos.push(g)}it={q:x.slice(4),refs:"",c:""};g.items.push(it)}
-else if(x.indexOf("## ")===0){g={h:x.slice(3),items:[]};d.grupos.push(g);it=null}
-else if(x.indexOf("# ")===0){d.titulo=x.slice(2)}
-else if(/^TEXTOS:/i.test(x)){if(it)it.refs=x.replace(/^TEXTOS:\s*/i,"")}
-else if(it){it.c+=(it.c?"\n\n":"")+x}
+var x=l.trim();
+if(!x)return;
+
+if(x.indexOf("### ")===0){
+if(!g){
+g={h:"",items:[]};
+d.grupos.push(g);
+}
+it={q:x.slice(4),refs:"",c:""};
+g.items.push(it);
+}
+else if(x.indexOf("## ")===0){
+g={h:x.slice(3),items:[]};
+d.grupos.push(g);
+it=null;
+}
+else if(x.indexOf("# ")===0){
+d.titulo=x.slice(2);
+}
+else if(/^TEXTOS:/i.test(x)){
+if(it)it.refs=x.replace(/^TEXTOS:\s*/i,"");
+}
+else if(it){
+it.c+=(it.c?"\n\n":"")+x;
+}
 });
 return d;
 }
+
 function render(){
-if(!data){$("out").innerHTML="";return}
-var h='';
-if(data.titulo)h+='<h2 style="margin-top:14px">'+esc(data.titulo)+'</h2>';
+if(!data){
+$("out").innerHTML="";
+return;
+}
+
+var h="";
+
+if(data.titulo){
+h+='<h2 style="margin-top:14px">'+esc(data.titulo)+'</h2>';
+}
+
 data.grupos.forEach(function(g,gi){
 if(g.h)h+='<h2>'+esc(g.h)+'</h2>';
+
 g.items.forEach(function(it,ii){
 var id=gi+"-"+ii;
-h+='<details class="'+(done[id]?"done":"")+'"><summary>'+esc(it.q)+'</summary><div class="body"><div class="lbl">Textos</div><div class="refs">'+esc(it.refs)+'</div><div class="lbl">Comentario sugerido</div><div class="com">'+esc(it.c)+'</div><div class="act"><button data-copy="'+id+'">Copiar</button><button data-done="'+id+'">'+(done[id]?"Quitar marca":"Marcar listo")+'</button></div></div></details>';
+h+='<details class="'+(done[id]?"done":"")+'">';
+h+='<summary>'+esc(it.q)+'</summary>';
+h+='<div class="body">';
+h+='<div class="lbl">Textos</div>';
+h+='<div class="refs">'+esc(it.refs)+'</div>';
+h+='<div class="lbl">Comentario sugerido</div>';
+h+='<div class="com">'+esc(it.c)+'</div>';
+h+='<div class="act">';
+h+='<button data-copy="'+id+'">Copiar</button>';
+h+='<button data-done="'+id+'">'+(done[id]?"Quitar marca":"Marcar listo")+'</button>';
+h+='</div></div></details>';
 });
 });
+
 $("out").innerHTML=h;
 }
-function item(id){var p=id.split("-");return data.grupos[p[0]].items[p[1]]}
+
+function item(id){
+var p=id.split("-");
+return data.grupos[p[0]].items[p[1]];
+}
+
 function keepOpen(fn){
-var open=[].map.call(document.querySelectorAll("#out details"),function(d){return d.open});
-fn();[].forEach.call(document.querySelectorAll("#out details"),function(d,i){if(open[i])d.open=true})}
-$("out").addEventListener("click",function(e){
-var b=e.target.closest("button");if(!b)return;
-if(b.dataset.copy){var it=item(b.dataset.copy);try{navigator.clipboard.writeText(it.q+"\n"+it.refs+"\n"+it.c).then(function(){b.textContent="Copiado"})}catch(x){b.textContent="No se pudo copiar"}}
-if(b.dataset.done){var id=b.dataset.done;done[id]=!done[id];keepOpen(render)}
+var open=[].map.call(document.querySelectorAll("#out details"),function(d){
+return d.open;
 });
+fn();
+[].forEach.call(document.querySelectorAll("#out details"),function(d,i){
+if(open[i])d.open=true;
+});
+}
+
+$("out").addEventListener("click",function(e){
+var b=e.target.closest("button");
+if(!b)return;
+
+if(b.dataset.copy){
+var it=item(b.dataset.copy);
+var text=it.q+"\n"+it.refs+"\n"+it.c;
+
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(function(){
+b.textContent="Copiado";
+}).catch(function(){
+b.textContent="No se pudo copiar";
+});
+}else{
+b.textContent="Copia no disponible";
+}
+}
+
+if(b.dataset.done){
+var id=b.dataset.done;
+done[id]=!done[id];
+keepOpen(render);
+}
+});
+
 $("go").onclick=async function(){
 var txt=$("src").value.trim();
 $("err").textContent="";
-if(txt.length<200){$("err").textContent="Pega primero el texto completo de la página (muy corto).";return}
+
+if(txt.length<200){
+$("err").textContent="Pega primero el texto completo de la página (muy corto).";
+return;
+}
+
 $("go").disabled=true;
 ctl=new AbortController();
-$("stop").disabled=false;data=null;done={};
+$("stop").disabled=false;
+data=null;
+done={};
+
 $("out").innerHTML='<p class="hint">Preparando los comentarios, puede tardar un minuto…</p>';
+
 try{
- var r=await fetch("/api/comments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:P[cur].prompt,text:txt.slice(0,40000)}),signal:ctl.signal});
- var payload=await r.json().catch(function(){return {error:"Respuesta no válida del servidor."}});
- if(!r.ok)throw new Error(payload.error||"No se pudo conectar con el servicio.");
- var answer=payload.text||"";
- data=parse(answer);
- if(!data.grupos.length)throw new Error("La respuesta no llegó en el formato esperado. Inténtalo otra vez.");
- render();
-}catch(e){
- if(!ctl.signal.aborted){
-  $("err").textContent=e&&e.message?e.message:"No se pudo generar. Comprueba tu conexión e inténtalo de nuevo.";
-  $("out").innerHTML="";
- }
+var r=await fetch("/api/comments",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+prompt:P[cur].prompt,
+text:txt.slice(0,40000)
+}),
+signal:ctl.signal
+});
+
+var payload=await r.json().catch(function(){
+return {error:"Respuesta no válida del servidor."};
+});
+
+if(!r.ok){
+throw new Error(payload.error||"No se pudo conectar con el servicio.");
 }
-$("go").disabled=false;$("stop").disabled=true;
+
+var answer=payload.text||"";
+data=parse(answer);
+
+if(!data.grupos.length){
+throw new Error("La respuesta no llegó en el formato esperado. Inténtalo otra vez.");
+}
+
+render();
+
+}catch(e){
+if(!ctl.signal.aborted){
+$("err").textContent=e&&e.message?e.message:"No se pudo generar. Comprueba tu conexión e inténtalo de nuevo.";
+$("out").innerHTML="";
+}
+}
+
+$("go").disabled=false;
+$("stop").disabled=true;
 };
-$("stop").onclick=function(){if(ctl)ctl.abort()};
+
+$("stop").onclick=function(){
+if(ctl)ctl.abort();
+};
 </script>
+
+<script>
+if("serviceWorker" in navigator){
+window.addEventListener("load",function(){
+navigator.serviceWorker.register("/service-worker.js")
+.catch(console.error);
+});
+}
+</script>
+
 </body>
 </html>
