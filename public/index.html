@@ -8,49 +8,245 @@
 <title>Comentarios Kineret</title>
 
 <style>
-:root{--bg:#f3f5f4;--card:#fff;--ink:#1d2b2a;--mute:#5d6e6c;--line:#d5dddb;--acc:#1f5f5b;--accbg:#e1efed;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a1a;--card:#1b2625;--ink:#e6eeec;--mute:#9bb0ad;--line:#2f403e;--acc:#7cc4bd;--accbg:#223836}}
+:root{
+--bg:#f3f5f4;
+--card:#fff;
+--ink:#1d2b2a;
+--mute:#5d6e6c;
+--line:#d5dddb;
+--acc:#1f5f5b;
+--accbg:#e1efed;
+box-sizing:border-box;
+padding-top:env(safe-area-inset-top,0px);
+padding-bottom:env(safe-area-inset-bottom,0px)
+}
+
+@media(prefers-color-scheme:dark){
+:root:not([data-theme="light"]){
+--bg:#121a1a;
+--card:#1b2625;
+--ink:#e6eeec;
+--mute:#9bb0ad;
+--line:#2f403e;
+--acc:#7cc4bd;
+--accbg:#223836
+}
+}
+
 *{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Times New Roman",serif}
-header,main{max-width:720px;margin:auto;padding:0 16px}
+
+body{
+margin:0;
+background:var(--bg);
+color:var(--ink);
+font:16px/1.55 Georgia,"Times New Roman",serif
+}
+
+header,main{
+max-width:720px;
+margin:auto;
+padding:0 16px
+}
+
 header{padding-top:20px}
+
 h1{font-size:22px;margin:0 0 4px}
 p{margin:6px 0}
-.sub,.hint,button,textarea,a{font-family:system-ui,sans-serif}
-.sub,.hint{color:var(--mute);font-size:14px}
-nav{display:flex;gap:8px;max-width:720px;margin:12px auto 0;padding:0 16px}
-nav button{flex:1;padding:11px 8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:15px;cursor:pointer}
-nav button[aria-selected=true]{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
-.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
-.step b{font:600 15px system-ui,sans-serif}
+
+.sub,.hint,button,textarea,a{
+font-family:system-ui,sans-serif
+}
+
+.sub,.hint{
+color:var(--mute);
+font-size:14px
+}
+
+nav{
+display:flex;
+gap:8px;
+max-width:720px;
+margin:12px auto 0;
+padding:0 16px
+}
+
+nav button{
+flex:1;
+padding:11px 8px;
+border:1px solid var(--line);
+background:var(--card);
+color:var(--ink);
+border-radius:10px;
+font-size:15px;
+cursor:pointer
+}
+
+nav button[aria-selected=true]{
+background:var(--acc);
+color:var(--bg);
+border-color:var(--acc);
+font-weight:600
+}
+
+.step{
+background:var(--card);
+border:1px solid var(--line);
+border-radius:10px;
+padding:14px;
+margin-top:12px
+}
+
+.step b{
+font:600 15px system-ui,sans-serif
+}
+
 a{color:var(--acc)}
-textarea{width:100%;min-height:150px;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px;resize:vertical}
-.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.row button{padding:11px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
-.row button.go{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
-button:disabled{opacity:.5;cursor:default}
-button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+textarea{
+width:100%;
+min-height:150px;
+margin-top:8px;
+padding:10px;
+border:1px solid var(--line);
+border-radius:8px;
+background:var(--bg);
+color:var(--ink);
+font-size:15px;
+resize:vertical
+}
+
+.row{
+display:flex;
+gap:8px;
+margin-top:10px;
+flex-wrap:wrap
+}
+
+.row button{
+padding:11px 16px;
+border-radius:8px;
+border:1px solid var(--line);
+background:var(--card);
+color:var(--ink);
+font-size:15px;
+cursor:pointer
+}
+
+.row button.go{
+background:var(--acc);
+color:var(--bg);
+border-color:var(--acc);
+font-weight:600
+}
+
+button:disabled{
+opacity:.5;
+cursor:default
+}
+
+button:focus-visible,textarea:focus-visible,a:focus-visible{
+outline:2px solid var(--acc);
+outline-offset:2px
+}
+
 #out:empty{display:none}
-#out h2{font-size:17px;margin:22px 0 8px;color:var(--acc)}
-details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
-summary{padding:12px 14px;cursor:pointer;font:15px/1.4 system-ui,sans-serif;font-weight:600;list-style:none}
+
+#out h2{
+font-size:17px;
+margin:22px 0 8px;
+color:var(--acc)
+}
+
+details{
+background:var(--card);
+border:1px solid var(--line);
+border-radius:10px;
+margin-bottom:8px
+}
+
+summary{
+padding:12px 14px;
+cursor:pointer;
+font:15px/1.4 system-ui,sans-serif;
+font-weight:600;
+list-style:none
+}
+
 summary::-webkit-details-marker{display:none}
-summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.done{opacity:.6}.done summary::after{content:" ✓";color:#2d7a4f}
-.body{padding:0 14px 14px;border-top:1px solid var(--line)}
-.lbl{font:600 13px system-ui,sans-serif;color:var(--mute);margin:12px 0 2px}
-.refs{font:14px system-ui,sans-serif;color:var(--acc)}
-.com{background:var(--accbg);padding:10px 12px;border-radius:8px;margin-top:4px;white-space:pre-wrap}
-.act{display:flex;gap:8px;margin-top:10px}
-.act button{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;cursor:pointer}
-.note{font:13px/1.45 system-ui,sans-serif;color:var(--mute);margin-top:16px}
-#err{color:#b3261e;font:14px system-ui,sans-serif;margin-top:8px}
+
+summary:focus-visible{
+outline:2px solid var(--acc);
+outline-offset:2px
+}
+
+.done{opacity:.6}
+.done summary::after{content:" ✓";color:#2d7a4f}
+
+.body{
+padding:0 14px 14px;
+border-top:1px solid var(--line)
+}
+
+.lbl{
+font:600 13px system-ui,sans-serif;
+color:var(--mute);
+margin:12px 0 2px
+}
+
+.refs{
+font:14px system-ui,sans-serif;
+color:var(--acc)
+}
+
+.com{
+background:var(--accbg);
+padding:10px 12px;
+border-radius:8px;
+margin-top:4px;
+white-space:pre-wrap;
+min-height:12px
+}
+
+.act{
+display:flex;
+gap:8px;
+margin-top:10px
+}
+
+.act button{
+padding:8px 12px;
+border-radius:8px;
+border:1px solid var(--line);
+background:var(--card);
+color:var(--ink);
+font-size:14px;
+cursor:pointer
+}
+
+.note{
+font:13px/1.45 system-ui,sans-serif;
+color:var(--mute);
+margin-top:16px
+}
+
+#err{
+color:#b3261e;
+font:14px system-ui,sans-serif;
+margin-top:8px
+}
+
+.status{
+font:13px system-ui,sans-serif;
+color:var(--acc);
+margin-top:8px
+}
 </style>
 </head>
 
 <body>
+
 <header>
-<h1>Comentarios</h1>
+<h1>Comentarios Kineret</h1>
 <p class="sub">Para cualquier semana: pega el texto y la IA redacta tus comentarios.</p>
 </header>
 
@@ -60,24 +256,34 @@ summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </nav>
 
 <main>
+
 <div class="step">
 <b>1. Abre la guía de esta semana</b>
 <p class="hint" id="how"></p>
-<p><a id="link" href="https://wol.jw.org/es/wol/meetings/r4/lp-s" target="_blank" rel="noopener">Abrir Reuniones en WOL</a></p>
+<p>
+<a id="link" href="https://wol.jw.org/es/wol/meetings/r4/lp-s" target="_blank" rel="noopener">Abrir Reuniones en WOL</a>
+</p>
 </div>
 
 <div class="step">
 <b>2. Pega el texto aquí</b>
+
 <textarea id="src" placeholder="Selecciona todo el texto de la página, cópialo y pégalo aquí"></textarea>
+
 <div class="row">
 <button class="go" id="go">Comentarios</button>
 <button id="stop" disabled>Detener</button>
 </div>
+
 <div id="err" role="alert"></div>
+<div id="status" class="status"></div>
 <div id="out" aria-live="polite"></div>
 </div>
 
-<p class="hint">Los comentarios son un punto de partida con palabras sugeridas. Léelos con tu Biblia y adáptalos a tu experiencia.</p>
+<p class="hint">
+Los comentarios son un punto de partida con palabras sugeridas. Léelos con tu Biblia y adáptalos a tu experiencia.
+</p>
+
 </main>
 
 <script>
@@ -96,16 +302,19 @@ prompt:"Eres un asistente que ayuda a un testigo de Jehová a preparar comentari
 };
 
 function tab(k){
+if(ctl)ctl.abort();
 cur=k;
 $("t-vym").setAttribute("aria-selected",k==="vym");
 $("t-w").setAttribute("aria-selected",k==="w");
 $("how").textContent=P[k].how;
 $("out").textContent="";
 $("err").textContent="";
+$("status").textContent="";
 }
 
 $("t-vym").onclick=function(){tab("vym")};
 $("t-w").onclick=function(){tab("w")};
+
 tab("vym");
 
 var data=null,done={};
@@ -121,7 +330,6 @@ t=String(t||"").trim();
 
 if(!t)return {titulo:"",grupos:[]};
 
-// Quitar bloques de código si la IA los agrega.
 t=t.replace(/^```(?:json|markdown|text)?\s*/i,"").replace(/\s*```$/,"");
 
 try{
@@ -192,6 +400,7 @@ if(g.h)h+='<h2>'+esc(g.h)+'</h2>';
 
 g.items.forEach(function(it,ii){
 var id=gi+"-"+ii;
+
 h+='<details class="'+(done[id]?"done":"")+'">';
 h+='<summary>'+esc(it.q)+'</summary>';
 h+='<div class="body">';
@@ -253,19 +462,24 @@ keepOpen(render);
 $("go").onclick=async function(){
 var txt=$("src").value.trim();
 $("err").textContent="";
+$("status").textContent="";
 
 if(txt.length<200){
-$("err").textContent="Pega primero el texto completo de la página (muy corto).";
+$("err").textContent="Pega primero el texto completo de la página (mínimo 200 caracteres).";
 return;
 }
 
 $("go").disabled=true;
 ctl=new AbortController();
+var currentController=ctl;
 $("stop").disabled=false;
-data=null;
+data={titulo:"",grupos:[]};
 done={};
 
-$("out").innerHTML='<p class="hint">Preparando los comentarios, puede tardar un minuto…</p>';
+var answer="";
+var pending="";
+
+$("out").innerHTML='<p class="hint">Conectando con la IA...</p>';
 
 try{
 var r=await fetch("/api/comments",{
@@ -275,35 +489,113 @@ body:JSON.stringify({
 prompt:P[cur].prompt,
 text:txt.slice(0,40000)
 }),
-signal:ctl.signal
-});
-
-var payload=await r.json().catch(function(){
-return {error:"Respuesta no válida del servidor."};
+signal:currentController.signal
 });
 
 if(!r.ok){
+var payload=await r.json().catch(function(){
+return {error:"Respuesta no válida del servidor."};
+});
 throw new Error(payload.error||"No se pudo conectar con el servicio.");
 }
 
-var answer=payload.text||"";
+if(!r.body){
+throw new Error("El navegador no pudo recibir la respuesta en tiempo real.");
+}
+
+$("status").textContent="La IA está redactando tus comentarios...";
+
+var reader=r.body.getReader();
+var decoder=new TextDecoder();
+var buffer="";
+
+function processEvent(block){
+var lines=block.split(/\r?\n/);
+var eventError=lines.some(function(line){
+return line.trim()==="event: error";
+});
+
+var dataLines=lines.filter(function(line){
+return line.indexOf("data:")===0;
+}).map(function(line){
+return line.slice(5).trim();
+});
+
+if(!dataLines.length)return;
+
+var raw=dataLines.join("\n");
+
+if(raw==="[DONE]")return;
+
+var chunk;
+
+try{
+chunk=JSON.parse(raw);
+}catch(e){
+return;
+}
+
+if(eventError||chunk.error){
+throw new Error(chunk.error||"La generación se interrumpió.");
+}
+
+if(typeof chunk.text==="string"){
+pending+=chunk.text;
+answer+=chunk.text;
+
+data=parse(answer);
+keepOpen(render);
+}
+}
+
+while(true){
+var result=await reader.read();
+
+if(result.done)break;
+
+buffer+=decoder.decode(result.value,{stream:true});
+
+var events=buffer.split(/\r?\n\r?\n/);
+buffer=events.pop()||"";
+
+events.forEach(processEvent);
+}
+
+buffer+=decoder.decode();
+
+if(buffer.trim()){
+processEvent(buffer);
+}
+
 data=parse(answer);
 
+if(!answer.trim()){
+throw new Error("La IA no entregó comentarios. Inténtalo otra vez.");
+}
+
 if(!data.grupos.length){
-throw new Error("La respuesta no llegó en el formato esperado. Inténtalo otra vez.");
+throw new Error("La respuesta no llegó en el formato esperado.");
 }
 
 render();
+$("status").textContent="Comentarios generados.";
 
 }catch(e){
-if(!ctl.signal.aborted){
-$("err").textContent=e&&e.message?e.message:"No se pudo generar. Comprueba tu conexión e inténtalo de nuevo.";
-$("out").innerHTML="";
+if(!currentController.signal.aborted){
+$("err").textContent=e&&e.message
+?e.message
+:"No se pudo generar. Comprueba tu conexión e inténtalo de nuevo.";
 }
+else{
+$("status").textContent="Generación detenida.";
 }
-
+}finally{
+if(ctl===currentController){
 $("go").disabled=false;
 $("stop").disabled=true;
+ctl=null;
+}
+}
 };
 
 $("stop").onclick=function(){
